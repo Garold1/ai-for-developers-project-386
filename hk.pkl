@@ -15,6 +15,7 @@ local fastChecks = new Mapping<String, Step> {
     types = List("markdown")
     check = "rumdl check {{files}}"
     fix = "rumdl fmt {{files}}"
+    exclude = List(".agents/skills/**")
   }
   ["agent-instructions"] {
     glob = "AGENTS.md"
