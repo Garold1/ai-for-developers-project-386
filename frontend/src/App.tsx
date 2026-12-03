@@ -11,17 +11,23 @@ import {
   Title,
 } from '@mantine/core'
 
+function BrandLink() {
+  return (
+    <Anchor className="brand" href="/" underline="never">
+      <span className="brand-mark" aria-hidden="true">
+        C
+      </span>
+      <span>Call Calendar</span>
+    </Anchor>
+  )
+}
+
 function HomePage() {
   return (
     <Box className="page-shell">
       <Container size="lg">
         <header className="site-header">
-          <Anchor className="brand" href="/" underline="never">
-            <span className="brand-mark" aria-hidden="true">
-              C
-            </span>
-            <span>Call Calendar</span>
-          </Anchor>
+          <BrandLink />
           <Group className="header-actions" gap="lg">
             <Anchor className="header-link" href="#how-it-works">
               How it works
@@ -136,12 +142,7 @@ function BookingPage() {
     <Box className="page-shell booking-shell">
       <Container size="md">
         <header className="site-header">
-          <Anchor className="brand" href="/" underline="never">
-            <span className="brand-mark" aria-hidden="true">
-              C
-            </span>
-            <span>Call Calendar</span>
-          </Anchor>
+          <BrandLink />
           <Anchor className="header-link" href="/">
             Back to home
           </Anchor>
