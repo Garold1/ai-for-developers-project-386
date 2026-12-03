@@ -50,6 +50,15 @@ run = "uv run --locked fastapi dev src/main.py --host 127.0.0.1 --port 8000"
 description = "Run the Vite development server"
 run = "npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort"
 
+[tasks."api:openapi"]
+description = "Export the FastAPI OpenAPI document"
+run = "uv run --locked python -m scripts.export_openapi"
+
+[tasks."api:generate-sdk"]
+description = "Generate the frontend SDK from the OpenAPI document"
+depends = ["api:openapi"]
+run = "npm --prefix frontend run generate:api"
+
 [daemons.api]
 task = "api:dev"
 init = ["uv sync --locked"]

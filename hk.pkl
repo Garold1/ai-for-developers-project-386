@@ -32,6 +32,11 @@ local fastChecks = new Mapping<String, Step> {
     glob = List("openapi/**/*.yaml", "openapi/**/*.yml", "openapi/**/*.json")
     check = "vacuum lint --fail-severity warn {{files}}"
   }
+  ["generated-api-sdk"] {
+    glob = List("scripts/export_openapi.py", "src/**/*.py", "openapi/openapi.json", "frontend/openapi-ts.config.ts", "frontend/package-lock.json", "frontend/src/api/generated/**/*.ts")
+    profiles = List("ci")
+    check = "uv run --locked python -m scripts.export_openapi --check && npm --prefix frontend run generate:api && git diff --exit-code -- openapi/openapi.json frontend/src/api/generated"
+  }
   ["python-typecheck"] {
     glob = List("**/*.py")
     profiles = List("ci")

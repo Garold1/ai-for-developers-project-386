@@ -1,6 +1,6 @@
 import { defineConfig } from '@hey-api/openapi-ts'
 
 export default defineConfig({
-  input: '../openapi/openapi.yaml',
+  input: '../openapi/openapi.json',
   output: 'src/api/generated',
 })

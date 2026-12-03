@@ -13,7 +13,7 @@
 - FastAPI (HTTP API)
 - React, TypeScript, Vite и Mantine (frontend)
 - pytest и Vitest (дымовые тесты)
-- TypeSpec и OpenAPI (контракт API)
+- OpenAPI (контракт API; схема экспортируется из FastAPI)
 - Hey API OpenAPI TypeScript (генератор клиентского SDK)
 
 ## Установка
@@ -42,16 +42,15 @@ mise run check
 `mise run dev` поднимет API на `http://127.0.0.1:8000` и Vite на
 `http://127.0.0.1:5173`. Проверка доступности API: `GET /health`.
 
-SDK генерируется командой `npm --prefix frontend run generate:api` из
-`openapi/openapi.yaml` в `frontend/src/api/generated`. Добавлять TypeSpec-источник и
-OpenAPI-генерацию можно после прохождения существующего security/readiness gate: сейчас
-TypeSpec compiler/emitter заблокирован из-за неустранённой уязвимости.
+OpenAPI-документ экспортируется из FastAPI командой `mise run api:openapi`, а SDK создаётся
+командой `mise run api:generate-sdk` в `frontend/src/api/generated`. `mise run check` проверяет,
+что OpenAPI и сгенерированный SDK актуальны. TypeSpec-источник пока не добавлен: его compiler и
+emitter должны пройти security/readiness gate до подключения.
 
 Проверки выполняются и в GitHub Actions workflow `quality-gates.yml`. Исходный workflow тестов
 Хекслета является сгенерированным и не редактируется. OpenAPI-файлы в `openapi/` проверяются
-Vacuum. Компилятор TypeSpec будет добавлен вместе с первым контрактом после устранения найденной
-уязвимости в его текущей цепочке зависимостей. GitHub Actions запускает те же проверки через
-`mise run check`, включая Python и frontend smoke tests, TypeScript typecheck, линтеры и сборку.
+Vacuum. TypeSpec пока отложен до устранения уязвимости в цепочке compiler/emitter. GitHub Actions
+запускает те же проверки через `mise run check` на каждый push.
 
 ## Использование
 
