@@ -1,0 +1,66 @@
+[tools]
+python = "3.13"
+node = "22"
+uv = "0.13.12"
+"github:jdx/hk" = "2.15.0"
+"github:jdx/pitchfork" = "2.37.0"
+"github:jdx/jactionlint" = "2.7.0"
+"github:rvben/rumdl" = "0.3.10"
+"github:agent-sh/agnix" = { version = "0.62.1", matching_regex = "^agnix-(aarch64|x86_64)-" }
+"github:betterleaks/betterleaks" = "1.10.1"
+"github:google/osv-scanner" = "2.7.1"
+"github:daveshanley/vacuum" = "0.43.0"
+"github:koalaman/shellcheck" = "0.11.0"
+
+[settings]
+experimental = true
+lockfile_platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+
+[tasks.install]
+description = "Install locked Python and frontend dependencies"
+depends = ["install:backend", "install:frontend"]
+
+[tasks."install:backend"]
+description = "Install locked Python dependencies"
+run = "uv sync --locked"
+
+[tasks."install:frontend"]
+description = "Install locked frontend dependencies"
+run = "npm ci --prefix frontend"
+
+[tasks.check]
+description = "Run every quality gate"
+depends = ["install"]
+run = "hk check --all --profile ci"
+
+[tasks.fix]
+description = "Apply safe local fixes"
+depends = ["install"]
+run = "hk fix --all"
+
+[tasks.hooks-install]
+description = "Install repository Git hooks"
+run = "hk install --mise"
+
+[tasks."api:dev"]
+description = "Run the FastAPI development server"
+run = "uv run --locked fastapi dev src/main.py --host 127.0.0.1 --port 8000"
+
+[tasks."frontend:dev"]
+description = "Run the Vite development server"
+run = "npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort"
+
+[daemons.api]
+task = "api:dev"
+init = ["uv sync --locked"]
+ready_port = 8000
+
+[daemons.frontend]
+task = "frontend:dev"
+init = ["npm ci --prefix frontend"]
+ready_port = 5173
+
+[tasks.dev]
+description = "Start the backend and frontend development servers"
+daemons = ["api", "frontend"]
+run = "mise daemons status"

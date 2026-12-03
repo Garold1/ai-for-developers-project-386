@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+__pycache__/
+.ruff_cache/
+.ty_cache/
+.pytest_cache/
+*.py[cod]
+frontend/dist/
+frontend/.vite/
+frontend/.vitest/

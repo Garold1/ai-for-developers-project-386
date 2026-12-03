@@ -1,0 +1,94 @@
+amends "hk:/Config.pkl"
+
+local fastChecks = new Mapping<String, Step> {
+  ["ruff-lint"] {
+    glob = List("**/*.py")
+    check = "uv run --locked ruff check {{files}}"
+    fix = "uv run --locked ruff check --fix {{files}}"
+  }
+  ["ruff-format"] {
+    glob = List("**/*.py")
+    check = "uv run --locked ruff format --check {{files}}"
+    fix = "uv run --locked ruff format {{files}}"
+  }
+  ["markdown"] {
+    types = List("markdown")
+    check = "rumdl check {{files}}"
+    fix = "rumdl fmt {{files}}"
+  }
+  ["agent-instructions"] {
+    glob = "AGENTS.md"
+    check = "agnix --strict {{files}}"
+  }
+  ["secrets-working-tree"] {
+    glob = List("**/*")
+    check = "betterleaks --redact=100 dir {{files}}"
+  }
+  ["github-actions"] {
+    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/dependabot.yml")
+    check = "jactionlint {{files}}"
+  }
+  ["generated-openapi"] {
+    glob = List("openapi/**/*.yaml", "openapi/**/*.yml", "openapi/**/*.json")
+    check = "vacuum lint --fail-severity warn {{files}}"
+  }
+  ["python-typecheck"] {
+    glob = List("**/*.py")
+    profiles = List("ci")
+    check = "uv run --locked ty check {{files}}"
+  }
+  ["python-dependencies"] {
+    glob = List("pyproject.toml", "**/*.py")
+    profiles = List("ci")
+    check = "uv run --locked deptry ."
+  }
+  ["python-smoke-tests"] {
+    glob = List("tests/**/*.py", "src/**/*.py", "pyproject.toml", "uv.lock")
+    profiles = List("ci")
+    check = "uv run --locked pytest"
+  }
+  ["frontend-lint"] {
+    glob = List("frontend/**/*.ts", "frontend/**/*.tsx", "frontend/**/*.js", "frontend/**/*.jsx")
+    check = "npm --prefix frontend run lint"
+  }
+  ["frontend-quality"] {
+    glob = List("frontend/package.json", "frontend/package-lock.json", "frontend/**/*.ts", "frontend/**/*.tsx", "frontend/**/*.js", "frontend/**/*.jsx")
+    profiles = List("ci")
+    check = "npm --prefix frontend run check"
+  }
+  ["python-lock"] {
+    glob = List("pyproject.toml", "uv.lock")
+    profiles = List("ci")
+    check = "uv lock --check"
+  }
+  ["osv-vulnerabilities"] {
+    profiles = List("ci")
+    check = "osv-scanner scan source --lockfile uv.lock"
+  }
+  ["osv-frontend-vulnerabilities"] {
+    glob = "frontend/package-lock.json"
+    profiles = List("ci")
+    check = "osv-scanner scan source --lockfile frontend/package-lock.json"
+  }
+  ["typespec-readiness"] {
+    profiles = List("ci")
+    check = "python scripts/check_typespec_readiness.py"
+  }
+  ["secrets-history"] {
+    profiles = List("ci")
+    check = "betterleaks --redact=100 git ."
+  }
+}
+
+steps = fastChecks
+
+hooks {
+  ["pre-push"] {
+    timeout = "15m"
+    steps {
+      ["full-quality-gate"] {
+        check = "mise run check"
+      }
+    }
+  }
+}

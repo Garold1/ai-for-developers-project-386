@@ -1,0 +1,9 @@
+[MD013]
+line-length = 100
+code-blocks = false
+tables = false
+reflow = true
+
+# The README uses a pre-existing HTML disclosure block for the Hexlet test note.
+[per-file-ignores]
+"README.md" = ["MD033"]
