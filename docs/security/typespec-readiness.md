@@ -1,6 +1,7 @@
 # TypeSpec Toolchain Readiness Review
 
-**Review date:** 2026-12-11  
+**Review date:** 2026-12-11
+
 **Status:** Approved for the OpenAPI emitter smoke gate only; no TypeSpec API source is included.
 
 ## Selected toolchain
