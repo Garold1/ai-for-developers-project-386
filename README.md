@@ -44,13 +44,16 @@ mise run check
 
 OpenAPI-документ экспортируется из FastAPI командой `mise run api:openapi`, а SDK создаётся
 командой `mise run api:generate-sdk` в `frontend/src/api/generated`. `mise run check` проверяет,
-что OpenAPI и сгенерированный SDK актуальны. TypeSpec-источник пока не добавлен: его compiler и
-emitter должны пройти security/readiness gate до подключения.
+что OpenAPI и сгенерированный SDK актуальны. TypeSpec-источник пока не добавлен. Для TypeSpec
+закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0; security review и CI
+generation-and-diff gate описаны в `docs/security/typespec-readiness.md`. TypeSpec выдаёт OpenAPI,
+но не генерирует маршруты FastAPI, поэтому текущим источником API остаётся FastAPI.
 
 Проверки выполняются и в GitHub Actions workflow `quality-gates.yml`. Исходный workflow тестов
 Хекслета является сгенерированным и не редактируется. OpenAPI-файлы в `openapi/` проверяются
-Vacuum. TypeSpec пока отложен до устранения уязвимости в цепочке compiler/emitter. GitHub Actions
-запускает те же проверки через `mise run check` на каждый push.
+Vacuum. CI компилирует временный TypeSpec smoke spec и сравнивает результат с проверенным
+baseline; будущие TypeSpec-источники и OpenAPI-артефакты проверяются тем же generate-and-diff
+gate. GitHub Actions запускает проверки через `mise run check` на push в `main` и pull request.
 
 ## Использование
 

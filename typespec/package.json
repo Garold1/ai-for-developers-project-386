@@ -1,0 +1,17 @@
+{
+  "name": "calendar-typespec-toolchain",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "generate": "node node_modules/@typespec/compiler/cmd/tsp.js compile ."
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@typespec/compiler": "1.19.0",
+    "@typespec/http": "1.19.0",
+    "@typespec/openapi": "1.19.0",
+    "@typespec/openapi3": "1.19.0"
+  }
+}

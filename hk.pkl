@@ -76,9 +76,14 @@ local fastChecks = new Mapping<String, Step> {
     profiles = List("ci")
     check = "osv-scanner scan source --lockfile frontend/package-lock.json"
   }
+  ["osv-typespec-vulnerabilities"] {
+    glob = "typespec/package-lock.json"
+    profiles = List("ci")
+    check = "osv-scanner scan source --lockfile {{files}}"
+  }
   ["typespec-readiness"] {
     profiles = List("ci")
-    check = "python scripts/check_typespec_readiness.py"
+    check = "mise run typespec:check"
   }
   ["secrets-history"] {
     profiles = List("ci")
