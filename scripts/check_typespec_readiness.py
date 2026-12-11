@@ -62,10 +62,6 @@ def typespec_sources() -> list[Path]:
     for _current, directories, files in os.walk(ROOT):
         directories[:] = [directory for directory in directories if directory not in IGNORED_PARTS]
         current = Path(_current)
-        if current == TYPESPEC_ROOT:
-            directories[:] = [
-                directory for directory in directories if not directory.startswith(".readiness-")
-            ]
         sources.extend(current / filename for filename in files if filename.endswith(".tsp"))
     return sources
 
@@ -172,7 +168,9 @@ def matches_baseline(actual: Path, expected: Path) -> bool:
 
 
 def compile_smoke(output: Path) -> bool:
-    with tempfile.TemporaryDirectory(prefix=".readiness-", dir=TYPESPEC_ROOT) as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="typespec-readiness-", dir=TYPESPEC_ROOT / "node_modules"
+    ) as temporary:
         project = Path(temporary)
         (project / "main.tsp").write_text(SMOKE_SOURCE, encoding="utf-8")
         smoke_config = SMOKE_CONFIG.replace("__GENERATED_OUTPUT__", output.as_posix())

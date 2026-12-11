@@ -53,7 +53,7 @@ generation-and-diff gate описаны в `docs/security/typespec-readiness.md`
 Хекслета является сгенерированным и не редактируется. OpenAPI-файлы в `openapi/` проверяются
 Vacuum. CI компилирует временный TypeSpec smoke spec и сравнивает результат с проверенным
 baseline; будущие TypeSpec-источники и OpenAPI-артефакты проверяются тем же generate-and-diff
-gate. GitHub Actions запускает проверки через `mise run check` на push в `main` и pull request.
+gate. GitHub Actions запускает те же проверки через `mise run check` на каждый push.
 
 ## Использование
 

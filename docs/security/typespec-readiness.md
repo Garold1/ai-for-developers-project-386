@@ -62,6 +62,10 @@ directory and compares every generated file with the tracked `openapi/typespec/`
 extra, or changed files fail the check. The baseline must be updated and reviewed with the source
 change; the check itself never rewrites generated files.
 
+For an intentional future baseline update, `mise run typespec:generate` writes to
+`openapi/typespec/`; review and commit those generated files with the source change, then run
+`mise run typespec:check`. The generation task is not used by CI.
+
 The check is part of `mise run check`, which is the CI quality gate. `typespec/package-lock.json` is
 also scanned by OSV-Scanner in CI. Do not bypass these checks or add TypeSpec sources without the
 generated-output review.
