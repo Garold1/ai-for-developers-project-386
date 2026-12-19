@@ -34,9 +34,9 @@ local fastChecks = new Mapping<String, Step> {
     check = "vacuum lint --fail-severity warn {{files}}"
   }
   ["generated-api-sdk"] {
-    glob = List("scripts/export_openapi.py", "src/**/*.py", "openapi/openapi.json", "frontend/openapi-ts.config.ts", "frontend/package-lock.json", "frontend/src/api/generated/**/*.ts")
+    glob = List("typespec/main.tsp", "typespec/**/*.tsp", "typespec/package.json", "typespec/package-lock.json", "typespec/tspconfig.yaml", "openapi/typespec/**/*.yaml", "frontend/openapi-ts.config.ts", "frontend/package.json", "frontend/package-lock.json", "frontend/src/api/generated/**/*.ts", "mise.toml", "hk.pkl")
     profiles = List("ci")
-    check = "uv run --locked python -m scripts.export_openapi --check && npm --prefix frontend run generate:api && git diff --exit-code -- openapi/openapi.json frontend/src/api/generated"
+    check = "mise run typespec:check && npm --prefix frontend run generate:api && git diff --exit-code -- openapi/typespec frontend/src/api/generated"
   }
   ["python-typecheck"] {
     glob = List("**/*.py")

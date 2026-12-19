@@ -1,0 +1,516 @@
+openapi: 3.1.0
+info:
+  title: Календарь звонков
+  description: API for creating meeting types, finding availability, and booking calls.
+  version: 0.0.0
+tags:
+  - name: Availability
+  - name: Health
+  - name: Meeting types
+  - name: Bookings
+paths:
+  /api/bookings:
+    post:
+      operationId: Bookings_create
+      description: Create a booking for an available start time.
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              examples:
+                Created booking:
+                  summary: Created booking
+                  value:
+                    id: 987ea1d2-f111-4b6e-9f7d-3511c0c79e15
+                    meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+                    meetingTypeName: Знакомство
+                    startAt: '2026-12-21T11:00:00+03:00'
+                    endAt: '2026-12-21T11:30:00+03:00'
+                    guestName: Алексей Иванов
+                    guestEmail: alex@example.com
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                Unknown meeting type:
+                  summary: Unknown meeting type
+                  value:
+                    code: MEETING_TYPE_NOT_FOUND
+                    message: Тип встречи не найден.
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                Booking conflict:
+                  summary: Booking conflict
+                  value:
+                    code: BOOKING_CONFLICT
+                    message: Это время уже занято. Выберите другое время.
+        '422':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                Invalid booking start:
+                  summary: Invalid booking start
+                  value:
+                    code: INVALID_BOOKING_START
+                    message: Выбранное начало не входит в расписание.
+      tags:
+        - Bookings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+            examples:
+              Create a booking:
+                summary: Create a booking
+                value:
+                  meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+                  startAt: '2026-12-21T11:00:00+03:00'
+                  guestName: Алексей Иванов
+                  guestEmail: alex@example.com
+        description: Meeting type, requested start, and guest contact details.
+    get:
+      operationId: Bookings_list
+      description: List upcoming bookings for the calendar owner, earliest first.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+              example:
+                - id: 987ea1d2-f111-4b6e-9f7d-3511c0c79e15
+                  meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+                  meetingTypeName: Знакомство
+                  startAt: '2026-12-21T11:00:00+03:00'
+                  endAt: '2026-12-21T11:30:00+03:00'
+                  guestName: Алексей Иванов
+                  guestEmail: alex@example.com
+      tags:
+        - Bookings
+  /api/meeting-types:
+    get:
+      operationId: MeetingTypes_list
+      description: List meeting types.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MeetingType'
+              example:
+                - id: 8e03978e-40d5-43e8-bc93-6894a57f9324
+                  name: Знакомство
+                  description: Короткий вводный разговор
+                  durationMinutes: 30
+      tags:
+        - Meeting types
+    post:
+      operationId: MeetingTypes_create
+      description: Create a meeting type.
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingType'
+              examples:
+                Created meeting type:
+                  summary: Created meeting type
+                  value:
+                    id: 8e03978e-40d5-43e8-bc93-6894a57f9324
+                    name: Знакомство
+                    description: Короткий вводный разговор
+                    durationMinutes: 30
+        '422':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                Invalid meeting type:
+                  summary: Invalid meeting type
+                  value:
+                    code: VALIDATION_ERROR
+                    message: Проверьте обязательные поля и ограничения значений.
+      tags:
+        - Meeting types
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMeetingTypeRequest'
+            examples:
+              Create a meeting type:
+                summary: Create a meeting type
+                value:
+                  name: Знакомство
+                  description: Короткий вводный разговор
+                  durationMinutes: 30
+        description: Meeting type fields to create.
+  /api/meeting-types/{meeting_type_id}/availability:
+    get:
+      operationId: getAvailability
+      description: List available start times for a meeting type and Moscow calendar date.
+      parameters:
+        - name: meeting_type_id
+          in: path
+          required: true
+          description: UUID of the meeting type.
+          schema:
+            $ref: '#/components/schemas/Identifier'
+        - name: date
+          in: query
+          required: true
+          description: Moscow calendar date in YYYY-MM-DD format.
+          schema:
+            type: string
+            format: date
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+              examples:
+                Available starts:
+                  summary: Available starts
+                  value:
+                    meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+                    date: '2026-12-21'
+                    timeZone: Europe/Moscow
+                    availableStarts:
+                      - '2026-12-21T11:00:00+03:00'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                Unknown meeting type:
+                  summary: Unknown meeting type
+                  value:
+                    code: MEETING_TYPE_NOT_FOUND
+                    message: Тип встречи не найден.
+        '422':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                Date outside the availability window:
+                  summary: Date outside the availability window
+                  value:
+                    code: VALIDATION_ERROR
+                    message: Дата должна входить в окно доступности.
+      tags:
+        - Availability
+  /health:
+    get:
+      operationId: healthCheck
+      description: Return a successful response for health checks.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: ok
+      tags:
+        - Health
+components:
+  schemas:
+    ApiError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - INVALID_BOOKING_START
+            - MEETING_TYPE_NOT_FOUND
+            - BOOKING_CONFLICT
+          description: Stable machine-readable error code.
+          examples:
+            - BOOKING_CONFLICT
+        message:
+          type: string
+          description: Human-readable error message in Russian.
+          examples:
+            - Это время уже занято. Выберите другое время.
+      description: Standard error body returned for client-visible API errors.
+      examples:
+        - code: BOOKING_CONFLICT
+          message: Это время уже занято. Выберите другое время.
+    AvailabilityResponse:
+      type: object
+      required:
+        - meetingTypeId
+        - date
+        - timeZone
+        - availableStarts
+      properties:
+        meetingTypeId:
+          $ref: '#/components/schemas/Identifier'
+          description: The requested meeting type.
+          examples:
+            - 8e03978e-40d5-43e8-bc93-6894a57f9324
+        date:
+          type: string
+          format: date
+          description: The requested local calendar date.
+          examples:
+            - '2026-12-21'
+        timeZone:
+          type: string
+          enum:
+            - Europe/Moscow
+          description: IANA time zone used to interpret the date and schedule.
+          examples:
+            - Europe/Moscow
+        availableStarts:
+          type: array
+          items:
+            type: string
+            format: date-time
+          description: Future available starts in ascending order.
+          examples:
+            - - '2026-12-21T11:00:00+03:00'
+      description: Available start times for one meeting type and Moscow calendar date.
+      examples:
+        - meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+          date: '2026-12-21'
+          timeZone: Europe/Moscow
+          availableStarts:
+            - '2026-12-21T11:00:00+03:00'
+    Booking:
+      type: object
+      required:
+        - id
+        - meetingTypeId
+        - meetingTypeName
+        - startAt
+        - endAt
+        - guestName
+        - guestEmail
+      properties:
+        id:
+          $ref: '#/components/schemas/Identifier'
+          description: Server-generated booking UUID.
+          examples:
+            - 987ea1d2-f111-4b6e-9f7d-3511c0c79e15
+        meetingTypeId:
+          $ref: '#/components/schemas/Identifier'
+          description: Meeting type identifier.
+          examples:
+            - 8e03978e-40d5-43e8-bc93-6894a57f9324
+        meetingTypeName:
+          type: string
+          description: Meeting type name at booking time.
+          examples:
+            - Знакомство
+        startAt:
+          type: string
+          format: date-time
+          description: RFC 3339 start time with an explicit UTC offset.
+          examples:
+            - '2026-12-21T11:00:00+03:00'
+        endAt:
+          type: string
+          format: date-time
+          description: RFC 3339 end time with an explicit UTC offset.
+          examples:
+            - '2026-12-21T11:30:00+03:00'
+        guestName:
+          type: string
+          description: Guest name.
+          examples:
+            - Алексей Иванов
+        guestEmail:
+          type: string
+          description: Guest email address.
+          examples:
+            - alex@example.com
+      description: A confirmed booking and the information needed to display it.
+      examples:
+        - id: 987ea1d2-f111-4b6e-9f7d-3511c0c79e15
+          meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+          meetingTypeName: Знакомство
+          startAt: '2026-12-21T11:00:00+03:00'
+          endAt: '2026-12-21T11:30:00+03:00'
+          guestName: Алексей Иванов
+          guestEmail: alex@example.com
+    CreateBookingRequest:
+      type: object
+      required:
+        - meetingTypeId
+        - startAt
+        - guestName
+        - guestEmail
+      properties:
+        meetingTypeId:
+          $ref: '#/components/schemas/Identifier'
+          description: Existing meeting type identifier.
+          examples:
+            - 8e03978e-40d5-43e8-bc93-6894a57f9324
+        startAt:
+          type: string
+          format: date-time
+          description: RFC 3339 start time with an explicit UTC offset.
+          examples:
+            - '2026-12-21T11:00:00+03:00'
+        guestName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Required guest name.
+          examples:
+            - Алексей Иванов
+        guestEmail:
+          type: string
+          maxLength: 254
+          format: email
+          description: Required guest email address.
+          examples:
+            - alex@example.com
+      description: Guest details and requested meeting time.
+      examples:
+        - meetingTypeId: 8e03978e-40d5-43e8-bc93-6894a57f9324
+          startAt: '2026-12-21T11:00:00+03:00'
+          guestName: Алексей Иванов
+          guestEmail: alex@example.com
+    CreateMeetingTypeRequest:
+      type: object
+      required:
+        - name
+        - description
+        - durationMinutes
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Human-readable name.
+          examples:
+            - Знакомство
+        description:
+          type: string
+          maxLength: 2000
+          description: Description shown with the meeting type.
+          examples:
+            - Короткий вводный разговор
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 540
+          description: Meeting duration in whole minutes.
+          examples:
+            - 30
+      description: Required fields for creating a meeting type.
+      examples:
+        - name: Знакомство
+          description: Короткий вводный разговор
+          durationMinutes: 30
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          examples:
+            - ok
+      description: Health-check response.
+      examples:
+        - status: ok
+    Identifier:
+      type: string
+      format: uuid
+      description: UUID used for server-generated meeting type and booking identifiers.
+      examples:
+        - 8e03978e-40d5-43e8-bc93-6894a57f9324
+    MeetingType:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - durationMinutes
+      properties:
+        id:
+          $ref: '#/components/schemas/Identifier'
+          description: Server-generated UUID.
+          examples:
+            - 8e03978e-40d5-43e8-bc93-6894a57f9324
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Human-readable name.
+          examples:
+            - Знакомство
+        description:
+          type: string
+          maxLength: 2000
+          description: Description shown with the meeting type.
+          examples:
+            - Короткий вводный разговор
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 540
+          description: Meeting duration in whole minutes.
+          examples:
+            - 30
+      description: A meeting offer configured by the calendar owner.
+      examples:
+        - id: 8e03978e-40d5-43e8-bc93-6894a57f9324
+          name: Знакомство
+          description: Короткий вводный разговор
+          durationMinutes: 30
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local development
+    variables: {}
