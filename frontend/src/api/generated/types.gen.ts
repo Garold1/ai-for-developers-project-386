@@ -19,7 +19,7 @@ export type ApiError = {
 };
 
 /**
- * Available start times for one meeting type and Moscow calendar date.
+ * Availability for one meeting type and one Europe/Moscow calendar date. The date must be today and the following 13 Moscow calendar dates (14 dates total); a date outside this window returns 422. Candidate starts are Monday through Friday, strictly in the future, and only at :00 or :30. Each meeting must end at or before 18:00. Starts overlapping an existing booking of any meeting type are excluded. Booking intervals are [startAt, endAt), so adjacent bookings do not overlap.
  */
 export type AvailabilityResponse = {
     /**
@@ -35,7 +35,7 @@ export type AvailabilityResponse = {
      */
     timeZone: 'Europe/Moscow';
     /**
-     * Future available starts in ascending order.
+     * Available starts in ascending order: weekdays only, strictly in the future, on the :00 or :30 grid, and with the meeting ending no later than 18:00. Starts overlapping bookings of any meeting type are excluded. Booking intervals are [startAt, endAt), so adjacency is allowed.
      */
     availableStarts: Array<string>;
 };
@@ -279,7 +279,7 @@ export type GetAvailabilityData = {
     };
     query: {
         /**
-         * Moscow calendar date in YYYY-MM-DD format.
+         * Europe/Moscow calendar date in YYYY-MM-DD format, limited to today and the next 13 calendar dates inclusive; a date outside this window returns 422.
          */
         date: string;
     };

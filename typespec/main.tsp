@@ -92,7 +92,7 @@ model CreateMeetingTypeRequest {
   durationMinutes: MeetingDurationMinutes;
 }
 
-@doc("Available start times for one meeting type and Moscow calendar date.")
+@doc("Availability for one meeting type and one Europe/Moscow calendar date. The date must be today and the following 13 Moscow calendar dates (14 dates total); a date outside this window returns 422. Candidate starts are Monday through Friday, strictly in the future, and only at :00 or :30. Each meeting must end at or before 18:00. Starts overlapping an existing booking of any meeting type are excluded. Booking intervals are [startAt, endAt), so adjacent bookings do not overlap.")
 @example(#{
   meetingTypeId: "8e03978e-40d5-43e8-bc93-6894a57f9324",
   date: plainDate.fromISO("2026-12-21"),
@@ -112,7 +112,7 @@ model AvailabilityResponse {
   @example("Europe/Moscow")
   timeZone: "Europe/Moscow";
 
-  @doc("Future available starts in ascending order.")
+  @doc("Available starts in ascending order: weekdays only, strictly in the future, on the :00 or :30 grid, and with the meeting ending no later than 18:00. Starts overlapping bookings of any meeting type are excluded. Booking intervals are [startAt, endAt), so adjacency is allowed.")
   @example(#[offsetDateTime.fromISO("2026-12-21T11:00:00+03:00")])
   availableStarts: offsetDateTime[];
 }
@@ -276,10 +276,10 @@ namespace MeetingTypes {
     }
   }
 }, #{title: "Date outside the availability window"})
-@doc("List available start times for a meeting type and Moscow calendar date.")
+@doc("List available start times for a meeting type and one Europe/Moscow calendar date. The date must be today and the following 13 Moscow calendar dates (14 dates total); a date outside this window returns 422. The schedule is Monday through Friday, 09:00 to 18:00. Starts must be strictly in the future and on the :00 or :30 grid; a meeting may end exactly at 18:00 but not later. Exclude starts overlapping any existing booking, regardless of meeting type. Booking intervals are [startAt, endAt), so adjacent bookings are allowed.")
 op getAvailability(
   @path @doc("UUID of the meeting type.") meeting_type_id: Identifier,
-  @query @doc("Moscow calendar date in YYYY-MM-DD format.") date: plainDate,
+  @query @doc("Europe/Moscow calendar date in YYYY-MM-DD format, limited to today and the next 13 calendar dates inclusive; a date outside this window returns 422.") date: plainDate,
 ):
   | {
       @statusCode _: 200;
@@ -347,15 +347,7 @@ namespace Bookings {
       }
     }
   }, #{title: "Invalid booking start"})
-  /**
-   * Create a booking. A start valid under the meeting type's schedule returns 409
-   * BOOKING_CONFLICT if its interval overlaps any existing booking, including when availability
-   * returned it earlier but it was booked before this request, or when refreshed availability
-   * omits it because it is occupied. Return 422 INVALID_BOOKING_START only when the start is
-   * invalid under the schedule: in the past, outside the 14-day window (today and the next 13
-   * Moscow calendar dates), on a weekend, outside working hours, off the half-hour grid, or when
-   * the meeting would end after 18:00. Existing occupancy does not make a scheduled start invalid.
-   */
+  @doc("Create a booking by atomically revalidating the start against the Europe/Moscow schedule and all existing bookings, regardless of meeting type. The schedule covers today and the following 13 Moscow calendar dates (14 dates total), Monday through Friday from 09:00; starts must be strictly in the future and on the :00 or :30 grid, and the meeting must end at or before 18:00. A structurally valid interval that overlaps an existing booking returns 409 BOOKING_CONFLICT, including after stale availability, when refreshed availability omits the occupied start, or when concurrent requests compete. Booking intervals are [startAt, endAt), so adjacent bookings do not conflict. Return 422 INVALID_BOOKING_START only when the start violates the schedule; occupancy alone must never produce 422.")
   op create(
     @body @doc("Meeting type, requested start, and guest contact details.") request: CreateBookingRequest
   ):
@@ -388,7 +380,7 @@ namespace Bookings {
       guestEmail: "alex@example.com"
     }]
   })
-  @doc("List upcoming bookings for the calendar owner, earliest first.")
+  @doc("List only bookings whose start is strictly in the future, sorted by startAt in ascending order. Each booking includes its meeting type and guest name and email.")
   op list(): Booking[];
 }
 
