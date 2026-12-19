@@ -1,0 +1,4 @@
+# Keep generated files and baselines stable across core.autocrlf settings.
+openapi/typespec/** text eol=lf
+tests/fixtures/typespec-readiness/** text eol=lf
+frontend/src/api/generated/** text eol=lf

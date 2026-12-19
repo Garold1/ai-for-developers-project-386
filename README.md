@@ -13,7 +13,8 @@
 - FastAPI (HTTP API)
 - React, TypeScript, Vite и Mantine (frontend)
 - pytest и Vitest (дымовые тесты)
-- OpenAPI (контракт API; схема экспортируется из FastAPI)
+- TypeSpec (канонический исходник API)
+- OpenAPI 3.1 (генерируется из TypeSpec)
 - Hey API OpenAPI TypeScript (генератор клиентского SDK)
 
 ## Установка
@@ -42,18 +43,28 @@ mise run check
 `mise run dev` поднимет API на `http://127.0.0.1:8000` и Vite на
 `http://127.0.0.1:5173`. Проверка доступности API: `GET /health`.
 
-OpenAPI-документ экспортируется из FastAPI командой `mise run api:openapi`, а SDK создаётся
-командой `mise run api:generate-sdk` в `frontend/src/api/generated`. `mise run check` проверяет,
-что OpenAPI и сгенерированный SDK актуальны. TypeSpec-источник пока не добавлен. Для TypeSpec
-закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0; security review и CI
-generation-and-diff gate описаны в `docs/security/typespec-readiness.md`. TypeSpec выдаёт OpenAPI,
-но не генерирует маршруты FastAPI, поэтому текущим источником API остаётся FastAPI.
+Минимальный контракт бронирования описан в
+[`docs/specs/call-booking.md`](docs/specs/call-booking.md). `typespec/main.tsp` — канонический
+источник API; `mise run typespec:generate` генерирует проверяемый OpenAPI 3.1 в
+`openapi/typespec/`, а `mise run api:generate-sdk` обновляет этот артефакт и SDK в
+`frontend/src/api/generated` через Hey API. `mise run typespec:check` компилирует TypeSpec во
+временный каталог и сравнивает весь результат с проверенным baseline; CI также проверяет
+свежесть SDK. Маршруты FastAPI и модели остаются ручной реализацией по контракту: официального
+TypeSpec-генератора FastAPI нет, а генератор `python-fastapi` OpenAPI Generator — beta scaffold.
+
+Целевое ограничение спецификации: типы встреч и бронирования должны храниться только в памяти и
+теряться при перезапуске приложения. Это требование пока не реализовано; текст описывает целевое,
+а не текущее поведение.
+
+Для TypeSpec закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0. Security review
+и обязательный CI generation-and-diff gate описаны в
+[`docs/security/typespec-readiness.md`](docs/security/typespec-readiness.md).
 
 Проверки выполняются и в GitHub Actions workflow `quality-gates.yml`. Исходный workflow тестов
 Хекслета является сгенерированным и не редактируется. OpenAPI-файлы в `openapi/` проверяются
-Vacuum. CI компилирует временный TypeSpec smoke spec и сравнивает результат с проверенным
-baseline; будущие TypeSpec-источники и OpenAPI-артефакты проверяются тем же generate-and-diff
-gate. GitHub Actions запускает те же проверки через `mise run check` на каждый push.
+Vacuum. CI компилирует API-источник TypeSpec и сравнивает весь результат с проверенным baseline,
+а затем проверяет свежесть SDK. GitHub Actions запускает те же проверки через `mise run check` на
+каждый push.
 
 ## Использование
 
@@ -77,8 +88,8 @@ gate. GitHub Actions запускает те же проверки через `m
 
 ## Пользовательский сценарий (End-to-End)
 
-Приложение реализует базовый цикл планирования встреч между владельцем календаря и гостем без
-авторизации:
+Целевой сценарий приложения — базовый цикл планирования встреч между владельцем календаря и гостем
+без авторизации. Это описание планируемого поведения, а не уже реализованной функциональности:
 
 1. **Создание типа встречи (Владелец)**  
    Владелец календаря открывает панель управления и создаёт новый тип встречи, указывая название,
