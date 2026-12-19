@@ -12,6 +12,22 @@ namespace CallBooking;
 @example("8e03978e-40d5-43e8-bc93-6894a57f9324")
 scalar Identifier extends string;
 
+@doc("Meeting type name containing at least one non-whitespace character.")
+@minLength(1)
+@maxLength(120)
+@pattern("\\S")
+scalar MeetingTypeName extends string;
+
+@doc("Required guest name.")
+@minLength(1)
+@maxLength(200)
+scalar GuestName extends string;
+
+@doc("Required guest email address.")
+@format("email")
+@maxLength(254)
+scalar GuestEmail extends string;
+
 @doc("A meeting offer configured by the calendar owner.")
 @example(#{
   id: "8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -26,9 +42,7 @@ model MeetingType {
 
   @doc("Human-readable name.")
   @example("Знакомство")
-  @minLength(1)
-  @maxLength(120)
-  name: string;
+  name: MeetingTypeName;
 
   @doc("Description shown with the meeting type.")
   @example("Короткий вводный разговор")
@@ -51,9 +65,7 @@ model MeetingType {
 model CreateMeetingTypeRequest {
   @doc("Human-readable name.")
   @example("Знакомство")
-  @minLength(1)
-  @maxLength(120)
-  name: string;
+  name: MeetingTypeName;
 
   @doc("Description shown with the meeting type.")
   @example("Короткий вводный разговор")
@@ -110,15 +122,11 @@ model CreateBookingRequest {
 
   @doc("Required guest name.")
   @example("Алексей Иванов")
-  @minLength(1)
-  @maxLength(200)
-  guestName: string;
+  guestName: GuestName;
 
   @doc("Required guest email address.")
   @example("alex@example.com")
-  @format("email")
-  @maxLength(254)
-  guestEmail: string;
+  guestEmail: GuestEmail;
 }
 
 @doc("A confirmed booking and the information needed to display it.")
@@ -142,7 +150,7 @@ model Booking {
 
   @doc("Meeting type name at booking time.")
   @example("Знакомство")
-  meetingTypeName: string;
+  meetingTypeName: MeetingTypeName;
 
   @doc("RFC 3339 start time with an explicit UTC offset.")
   @example(offsetDateTime.fromISO("2026-12-21T11:00:00+03:00"))
@@ -152,13 +160,13 @@ model Booking {
   @example(offsetDateTime.fromISO("2026-12-21T11:30:00+03:00"))
   endAt: offsetDateTime;
 
-  @doc("Guest name.")
+  @doc("Required guest name.")
   @example("Алексей Иванов")
-  guestName: string;
+  guestName: GuestName;
 
-  @doc("Guest email address.")
+  @doc("Required guest email address.")
   @example("alex@example.com")
-  guestEmail: string;
+  guestEmail: GuestEmail;
 }
 
 @doc("Standard error body returned for client-visible API errors.")

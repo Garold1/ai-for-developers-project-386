@@ -55,7 +55,7 @@ export type Booking = {
     /**
      * Meeting type name at booking time.
      */
-    meetingTypeName: string;
+    meetingTypeName: MeetingTypeName;
     /**
      * RFC 3339 start time with an explicit UTC offset.
      */
@@ -65,13 +65,13 @@ export type Booking = {
      */
     endAt: string;
     /**
-     * Guest name.
+     * Required guest name.
      */
-    guestName: string;
+    guestName: GuestName;
     /**
-     * Guest email address.
+     * Required guest email address.
      */
-    guestEmail: string;
+    guestEmail: GuestEmail;
 };
 
 /**
@@ -89,11 +89,11 @@ export type CreateBookingRequest = {
     /**
      * Required guest name.
      */
-    guestName: string;
+    guestName: GuestName;
     /**
      * Required guest email address.
      */
-    guestEmail: string;
+    guestEmail: GuestEmail;
 };
 
 /**
@@ -103,7 +103,7 @@ export type CreateMeetingTypeRequest = {
     /**
      * Human-readable name.
      */
-    name: string;
+    name: MeetingTypeName;
     /**
      * Description shown with the meeting type.
      */
@@ -113,6 +113,16 @@ export type CreateMeetingTypeRequest = {
      */
     durationMinutes: number;
 };
+
+/**
+ * Required guest email address.
+ */
+export type GuestEmail = string;
+
+/**
+ * Required guest name.
+ */
+export type GuestName = string;
 
 /**
  * Health-check response.
@@ -137,7 +147,7 @@ export type MeetingType = {
     /**
      * Human-readable name.
      */
-    name: string;
+    name: MeetingTypeName;
     /**
      * Description shown with the meeting type.
      */
@@ -147,6 +157,11 @@ export type MeetingType = {
      */
     durationMinutes: number;
 };
+
+/**
+ * Meeting type name containing at least one non-whitespace character.
+ */
+export type MeetingTypeName = string;
 
 export type BookingsListData = {
     body?: never;

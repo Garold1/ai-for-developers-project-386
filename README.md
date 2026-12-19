@@ -52,6 +52,10 @@ mise run check
 свежесть SDK. Маршруты FastAPI и модели остаются ручной реализацией по контракту: официального
 TypeSpec-генератора FastAPI нет, а генератор `python-fastapi` OpenAPI Generator — beta scaffold.
 
+Целевое ограничение спецификации: типы встреч и бронирования должны храниться только в памяти и
+теряться при перезапуске приложения. Это требование пока не реализовано; текст описывает целевое,
+а не текущее поведение.
+
 Для TypeSpec закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0. Security review
 и обязательный CI generation-and-diff gate описаны в
 [`docs/security/typespec-readiness.md`](docs/security/typespec-readiness.md).
