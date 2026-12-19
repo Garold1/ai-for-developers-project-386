@@ -107,11 +107,11 @@ export type CreateMeetingTypeRequest = {
     /**
      * Description shown with the meeting type.
      */
-    description: string;
+    description: MeetingTypeDescription;
     /**
      * Meeting duration in whole minutes.
      */
-    durationMinutes: number;
+    durationMinutes: MeetingDurationMinutes;
 };
 
 /**
@@ -137,6 +137,11 @@ export type HealthResponse = {
 export type Identifier = string;
 
 /**
+ * Meeting duration in whole minutes.
+ */
+export type MeetingDurationMinutes = number;
+
+/**
  * A meeting offer configured by the calendar owner.
  */
 export type MeetingType = {
@@ -151,12 +156,17 @@ export type MeetingType = {
     /**
      * Description shown with the meeting type.
      */
-    description: string;
+    description: MeetingTypeDescription;
     /**
      * Meeting duration in whole minutes.
      */
-    durationMinutes: number;
+    durationMinutes: MeetingDurationMinutes;
 };
+
+/**
+ * Description shown with the meeting type.
+ */
+export type MeetingTypeDescription = string;
 
 /**
  * Meeting type name containing at least one non-whitespace character.
