@@ -343,7 +343,7 @@ components:
           examples:
             - 8e03978e-40d5-43e8-bc93-6894a57f9324
         meetingTypeName:
-          type: string
+          $ref: '#/components/schemas/MeetingTypeName'
           description: Meeting type name at booking time.
           examples:
             - Знакомство
@@ -360,13 +360,13 @@ components:
           examples:
             - '2026-12-21T11:30:00+03:00'
         guestName:
-          type: string
-          description: Guest name.
+          $ref: '#/components/schemas/GuestName'
+          description: Required guest name.
           examples:
             - Алексей Иванов
         guestEmail:
-          type: string
-          description: Guest email address.
+          $ref: '#/components/schemas/GuestEmail'
+          description: Required guest email address.
           examples:
             - alex@example.com
       description: A confirmed booking and the information needed to display it.
@@ -398,16 +398,12 @@ components:
           examples:
             - '2026-12-21T11:00:00+03:00'
         guestName:
-          type: string
-          minLength: 1
-          maxLength: 200
+          $ref: '#/components/schemas/GuestName'
           description: Required guest name.
           examples:
             - Алексей Иванов
         guestEmail:
-          type: string
-          maxLength: 254
-          format: email
+          $ref: '#/components/schemas/GuestEmail'
           description: Required guest email address.
           examples:
             - alex@example.com
@@ -425,9 +421,7 @@ components:
         - durationMinutes
       properties:
         name:
-          type: string
-          minLength: 1
-          maxLength: 120
+          $ref: '#/components/schemas/MeetingTypeName'
           description: Human-readable name.
           examples:
             - Знакомство
@@ -450,6 +444,16 @@ components:
         - name: Знакомство
           description: Короткий вводный разговор
           durationMinutes: 30
+    GuestEmail:
+      type: string
+      maxLength: 254
+      format: email
+      description: Required guest email address.
+    GuestName:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: Required guest name.
     HealthResponse:
       type: object
       required:
@@ -484,9 +488,7 @@ components:
           examples:
             - 8e03978e-40d5-43e8-bc93-6894a57f9324
         name:
-          type: string
-          minLength: 1
-          maxLength: 120
+          $ref: '#/components/schemas/MeetingTypeName'
           description: Human-readable name.
           examples:
             - Знакомство
@@ -510,6 +512,12 @@ components:
           name: Знакомство
           description: Короткий вводный разговор
           durationMinutes: 30
+    MeetingTypeName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      pattern: \S
+      description: Meeting type name containing at least one non-whitespace character.
 servers:
   - url: http://127.0.0.1:8000
     description: Local development
