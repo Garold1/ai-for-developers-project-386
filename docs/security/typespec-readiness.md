@@ -57,6 +57,8 @@ not persisted.
 `openapi/typespec/` baseline. Missing, extra, or changed files fail the check. The baseline must be
 updated and reviewed with the source change; the check itself never rewrites generated files. The
 separate inline smoke fixture remains available for readiness checks when no project source exists.
+Generated TypeSpec YAML and SDK files use LF via `.gitattributes`, keeping their byte comparisons
+stable when Git's `core.autocrlf` is enabled on Windows.
 
 For an intentional baseline update, `mise run typespec:generate` writes to `openapi/typespec/`;
 review and commit those generated files with the source change, then run `mise run typespec:check`.
