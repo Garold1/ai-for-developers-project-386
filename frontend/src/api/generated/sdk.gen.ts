@@ -24,7 +24,13 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 export const bookingsList = <ThrowOnError extends boolean = false>(options?: Options<BookingsListData, ThrowOnError>): RequestResult<BookingsListResponses, unknown, ThrowOnError> => (options?.client ?? client).get<BookingsListResponses, unknown, ThrowOnError>({ url: '/api/bookings', ...options });
 
 /**
- * Create a booking for an available start time.
+ * Create a booking. A start valid under the meeting type's schedule returns 409
+ * BOOKING_CONFLICT if its interval overlaps any existing booking, including when availability
+ * returned it earlier but it was booked before this request, or when refreshed availability
+ * omits it because it is occupied. Return 422 INVALID_BOOKING_START only when the start is
+ * invalid under the schedule: in the past, outside the 14-day window (today and the next 13
+ * Moscow calendar dates), on a weekend, outside working hours, off the half-hour grid, or when
+ * the meeting would end after 18:00. Existing occupancy does not make a scheduled start invalid.
  */
 export const bookingsCreate = <ThrowOnError extends boolean = false>(options: Options<BookingsCreateData, ThrowOnError>): RequestResult<BookingsCreateResponses, BookingsCreateErrors, ThrowOnError> => (options.client ?? client).post<BookingsCreateResponses, BookingsCreateErrors, ThrowOnError>({
     url: '/api/bookings',
