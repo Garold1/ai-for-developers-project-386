@@ -92,7 +92,7 @@ model CreateMeetingTypeRequest {
   durationMinutes: MeetingDurationMinutes;
 }
 
-@doc("Availability for one meeting type and one Europe/Moscow calendar date. The date must be today and the following 13 Moscow calendar dates (14 dates total); a date outside this window returns 422. Candidate starts are Monday through Friday, strictly in the future, and only at :00 or :30. Each meeting must end at or before 18:00. Starts overlapping an existing booking of any meeting type are excluded. Booking intervals are [startAt, endAt), so adjacent bookings do not overlap.")
+@doc("Availability response for the requested meeting type and date.")
 @example(#{
   meetingTypeId: "8e03978e-40d5-43e8-bc93-6894a57f9324",
   date: plainDate.fromISO("2026-12-21"),
@@ -112,7 +112,7 @@ model AvailabilityResponse {
   @example("Europe/Moscow")
   timeZone: "Europe/Moscow";
 
-  @doc("Available starts in ascending order: weekdays only, strictly in the future, on the :00 or :30 grid, and with the meeting ending no later than 18:00. Starts overlapping bookings of any meeting type are excluded. Booking intervals are [startAt, endAt), so adjacency is allowed.")
+  @doc("Available start times in ascending order.")
   @example(#[offsetDateTime.fromISO("2026-12-21T11:00:00+03:00")])
   availableStarts: offsetDateTime[];
 }
@@ -279,7 +279,7 @@ namespace MeetingTypes {
 @doc("List available start times for a meeting type and one Europe/Moscow calendar date. The date must be today and the following 13 Moscow calendar dates (14 dates total); a date outside this window returns 422. The schedule is Monday through Friday, 09:00 to 18:00. Starts must be strictly in the future and on the :00 or :30 grid; a meeting may end exactly at 18:00 but not later. Exclude starts overlapping any existing booking, regardless of meeting type. Booking intervals are [startAt, endAt), so adjacent bookings are allowed.")
 op getAvailability(
   @path @doc("UUID of the meeting type.") meeting_type_id: Identifier,
-  @query @doc("Europe/Moscow calendar date in YYYY-MM-DD format, limited to today and the next 13 calendar dates inclusive; a date outside this window returns 422.") date: plainDate,
+  @query @doc("Europe/Moscow calendar date in YYYY-MM-DD format.") date: plainDate,
 ):
   | {
       @statusCode _: 200;
