@@ -39,18 +39,15 @@ require or add a Dockerfile. The application remains a FastAPI backend with a Vi
 
 ## README handoff
 
-When the application is implemented, add a Docker section to `README.md` containing the following
-content (wording may be adjusted only if all facts and commands remain equivalent):
+When the application is implemented, add a Docker section to `README.md`. It must include the exact
+build and run commands listed under [Image and process](#image-and-process), in that order, along
+with the following content (wording may be adjusted only if all facts and commands remain
+equivalent):
 
 ````markdown
 ### Запуск в Docker
 
-Соберите образ и запустите приложение:
-
-```bash
-docker build -t call-booking .
-docker run --rm -p 8000:8000 call-booking
-```
+Соберите образ и запустите приложение командами из раздела Image and process выше.
 
 Откройте веб-интерфейс: <http://localhost:8000>. Веб-интерфейс и API работают с одного адреса;
 маршруты API находятся под `/api`. Приложение слушает порт `8000`.
@@ -67,22 +64,23 @@ curl --fail http://localhost:8000/health
 созданные типы встреч и записи будут потеряны. В контейнере работает один процесс приложения;
 несколько процессов или реплик не поддерживаются. Постоянное хранение данных и горизонтальное
 масштабирование не входят в область текущей версии.
-```
 ````
 
 ## Observable acceptance
 
 The implementation satisfies this handoff when all of the following can be observed:
 
-1. `docker build -t call-booking .` completes successfully and creates the `call-booking` image.
-2. `docker run --rm -p 8000:8000 call-booking` starts the application, which is reachable on host
-   port `8000`.
+1. The canonical build command under [Image and process](#image-and-process) completes
+   successfully and creates the `call-booking` image.
+2. The canonical run command under [Image and process](#image-and-process) starts the
+   application, which is reachable on host port `8000`.
 3. A browser can load the Vite-built UI at `http://localhost:8000/`, and a documented API operation
    from the call-booking contract is reachable at the same origin under `/api` and returns its
    documented response. Neither requires a second container or origin.
 4. `GET http://localhost:8000/health` returns HTTP `200`.
 5. After creating a meeting type and booking, stopping the container and running the image again
    leaves both collections empty.
-6. `README.md` includes the build and run commands, application URL, health-check command and
-   expected status, same-origin/single-process limitation, in-memory data-loss behavior, and the
-   out-of-scope status of persistence and horizontal scaling.
+6. `README.md` includes the exact build and run commands from
+   [Image and process](#image-and-process), application URL, health-check command and expected
+   status, same-origin/single-process limitation, in-memory data-loss behavior, and the out-of-scope
+   status of persistence and horizontal scaling.
