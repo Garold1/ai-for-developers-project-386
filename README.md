@@ -13,7 +13,8 @@
 - FastAPI (HTTP API)
 - React, TypeScript, Vite и Mantine (frontend)
 - pytest и Vitest (дымовые тесты)
-- OpenAPI (контракт API; схема экспортируется из FastAPI)
+- TypeSpec (канонический исходник API)
+- OpenAPI 3.1 (генерируется из TypeSpec)
 - Hey API OpenAPI TypeScript (генератор клиентского SDK)
 
 ## Установка
@@ -42,23 +43,24 @@ mise run check
 `mise run dev` поднимет API на `http://127.0.0.1:8000` и Vite на
 `http://127.0.0.1:5173`. Проверка доступности API: `GET /health`.
 
-Пока API-контракт из issue #4 не разрешён и TypeSpec-источник не добавлен, `mise run api:openapi`
-экспортирует OpenAPI из FastAPI, а `mise run api:generate-sdk` создаёт SDK в
-`frontend/src/api/generated` из этого документа. Архитектурное решение ADR-0001 выбирает TypeSpec
-каноническим источником API: после этого TypeSpec будет генерировать OpenAPI 3.1, а Hey API — SDK
-из того же артефакта. Маршруты FastAPI и модели останутся ручной реализацией; официального
+Минимальный контракт бронирования описан в
+[`docs/specs/call-booking.md`](docs/specs/call-booking.md). `typespec/main.tsp` — канонический
+источник API; `mise run typespec:generate` генерирует проверяемый OpenAPI 3.1 в
+`openapi/typespec/`, а `mise run api:generate-sdk` обновляет этот артефакт и SDK в
+`frontend/src/api/generated` через Hey API. `mise run typespec:check` компилирует TypeSpec во
+временный каталог и сравнивает весь результат с проверенным baseline; CI также проверяет
+свежесть SDK. Маршруты FastAPI и модели остаются ручной реализацией по контракту: официального
 TypeSpec-генератора FastAPI нет, а генератор `python-fastapi` OpenAPI Generator — beta scaffold.
-`mise run typespec:check` и проверки свежести SDK и runtime-контрактов описаны в ADR-0001.
 
-Для TypeSpec закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0; security review
-и CI generation-and-diff gate описаны в `docs/security/typespec-readiness.md`. Источник нельзя
-добавлять до разрешения issue #4; gate остаётся обязательным.
+Для TypeSpec закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0. Security review
+и обязательный CI generation-and-diff gate описаны в
+[`docs/security/typespec-readiness.md`](docs/security/typespec-readiness.md).
 
 Проверки выполняются и в GitHub Actions workflow `quality-gates.yml`. Исходный workflow тестов
 Хекслета является сгенерированным и не редактируется. OpenAPI-файлы в `openapi/` проверяются
-Vacuum. CI компилирует временный TypeSpec smoke spec и сравнивает результат с проверенным
-baseline; будущие TypeSpec-источники и OpenAPI-артефакты проверяются тем же generate-and-diff
-gate. GitHub Actions запускает те же проверки через `mise run check` на каждый push.
+Vacuum. CI компилирует API-источник TypeSpec и сравнивает весь результат с проверенным baseline,
+а затем проверяет свежесть SDK. GitHub Actions запускает те же проверки через `mise run check` на
+каждый push.
 
 ## Использование
 

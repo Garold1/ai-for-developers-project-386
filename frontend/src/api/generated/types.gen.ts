@@ -5,29 +5,296 @@ export type ClientOptions = {
 };
 
 /**
- * HealthResponse
- *
- * Successful response from the health endpoint.
+ * Standard error body returned for client-visible API errors.
+ */
+export type ApiError = {
+    /**
+     * Stable machine-readable error code.
+     */
+    code: 'VALIDATION_ERROR' | 'INVALID_BOOKING_START' | 'MEETING_TYPE_NOT_FOUND' | 'BOOKING_CONFLICT';
+    /**
+     * Human-readable error message in Russian.
+     */
+    message: string;
+};
+
+/**
+ * Available start times for one meeting type and Moscow calendar date.
+ */
+export type AvailabilityResponse = {
+    /**
+     * The requested meeting type.
+     */
+    meetingTypeId: Identifier;
+    /**
+     * The requested local calendar date.
+     */
+    date: string;
+    /**
+     * IANA time zone used to interpret the date and schedule.
+     */
+    timeZone: 'Europe/Moscow';
+    /**
+     * Future available starts in ascending order.
+     */
+    availableStarts: Array<string>;
+};
+
+/**
+ * A confirmed booking and the information needed to display it.
+ */
+export type Booking = {
+    /**
+     * Server-generated booking UUID.
+     */
+    id: Identifier;
+    /**
+     * Meeting type identifier.
+     */
+    meetingTypeId: Identifier;
+    /**
+     * Meeting type name at booking time.
+     */
+    meetingTypeName: string;
+    /**
+     * RFC 3339 start time with an explicit UTC offset.
+     */
+    startAt: string;
+    /**
+     * RFC 3339 end time with an explicit UTC offset.
+     */
+    endAt: string;
+    /**
+     * Guest name.
+     */
+    guestName: string;
+    /**
+     * Guest email address.
+     */
+    guestEmail: string;
+};
+
+/**
+ * Guest details and requested meeting time.
+ */
+export type CreateBookingRequest = {
+    /**
+     * Existing meeting type identifier.
+     */
+    meetingTypeId: Identifier;
+    /**
+     * RFC 3339 start time with an explicit UTC offset.
+     */
+    startAt: string;
+    /**
+     * Required guest name.
+     */
+    guestName: string;
+    /**
+     * Required guest email address.
+     */
+    guestEmail: string;
+};
+
+/**
+ * Required fields for creating a meeting type.
+ */
+export type CreateMeetingTypeRequest = {
+    /**
+     * Human-readable name.
+     */
+    name: string;
+    /**
+     * Description shown with the meeting type.
+     */
+    description: string;
+    /**
+     * Meeting duration in whole minutes.
+     */
+    durationMinutes: number;
+};
+
+/**
+ * Health-check response.
  */
 export type HealthResponse = {
-    /**
-     * Status
-     */
     status: 'ok';
 };
 
-export type HealthCheckHealthGetData = {
+/**
+ * UUID used for server-generated meeting type and booking identifiers.
+ */
+export type Identifier = string;
+
+/**
+ * A meeting offer configured by the calendar owner.
+ */
+export type MeetingType = {
+    /**
+     * Server-generated UUID.
+     */
+    id: Identifier;
+    /**
+     * Human-readable name.
+     */
+    name: string;
+    /**
+     * Description shown with the meeting type.
+     */
+    description: string;
+    /**
+     * Meeting duration in whole minutes.
+     */
+    durationMinutes: number;
+};
+
+export type BookingsListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/bookings';
+};
+
+export type BookingsListResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<Booking>;
+};
+
+export type BookingsListResponse = BookingsListResponses[keyof BookingsListResponses];
+
+export type BookingsCreateData = {
+    /**
+     * Meeting type, requested start, and guest contact details.
+     */
+    body: CreateBookingRequest;
+    path?: never;
+    query?: never;
+    url: '/api/bookings';
+};
+
+export type BookingsCreateErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ApiError;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ApiError;
+    /**
+     * Client error
+     */
+    422: ApiError;
+};
+
+export type BookingsCreateError = BookingsCreateErrors[keyof BookingsCreateErrors];
+
+export type BookingsCreateResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type BookingsCreateResponse = BookingsCreateResponses[keyof BookingsCreateResponses];
+
+export type MeetingTypesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/meeting-types';
+};
+
+export type MeetingTypesListResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<MeetingType>;
+};
+
+export type MeetingTypesListResponse = MeetingTypesListResponses[keyof MeetingTypesListResponses];
+
+export type MeetingTypesCreateData = {
+    /**
+     * Meeting type fields to create.
+     */
+    body: CreateMeetingTypeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/meeting-types';
+};
+
+export type MeetingTypesCreateErrors = {
+    /**
+     * Client error
+     */
+    422: ApiError;
+};
+
+export type MeetingTypesCreateError = MeetingTypesCreateErrors[keyof MeetingTypesCreateErrors];
+
+export type MeetingTypesCreateResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: MeetingType;
+};
+
+export type MeetingTypesCreateResponse = MeetingTypesCreateResponses[keyof MeetingTypesCreateResponses];
+
+export type GetAvailabilityData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the meeting type.
+         */
+        meeting_type_id: Identifier;
+    };
+    query: {
+        /**
+         * Moscow calendar date in YYYY-MM-DD format.
+         */
+        date: string;
+    };
+    url: '/api/meeting-types/{meeting_type_id}/availability';
+};
+
+export type GetAvailabilityErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ApiError;
+    /**
+     * Client error
+     */
+    422: ApiError;
+};
+
+export type GetAvailabilityError = GetAvailabilityErrors[keyof GetAvailabilityErrors];
+
+export type GetAvailabilityResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: AvailabilityResponse;
+};
+
+export type GetAvailabilityResponse = GetAvailabilityResponses[keyof GetAvailabilityResponses];
+
+export type HealthCheckData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/health';
 };
 
-export type HealthCheckHealthGetResponses = {
+export type HealthCheckResponses = {
     /**
-     * Successful Response
+     * The request has succeeded.
      */
     200: HealthResponse;
 };
 
-export type HealthCheckHealthGetResponse = HealthCheckHealthGetResponses[keyof HealthCheckHealthGetResponses];
+export type HealthCheckResponse = HealthCheckResponses[keyof HealthCheckResponses];

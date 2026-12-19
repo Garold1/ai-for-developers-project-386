@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-11
 
-**Status:** Approved for the OpenAPI emitter smoke gate only; no TypeSpec API source is included.
+**Status:** Approved; the booking API source is active and uses the reviewed OpenAPI emitter gate.
 
 ## Selected toolchain
 
@@ -22,9 +22,9 @@ and `npm ci --ignore-scripts`.
 
 The selected emitter produces OpenAPI documents. It does not generate FastAPI routes or a Python
 server. [ADR-0001](../adr/0001-typespec-canonical-api-contract.md) selects TypeSpec as the canonical
-API source, with generated OpenAPI 3.1 and SDK artifacts. No API TypeSpec source is included yet:
-until issue #4 resolves the contract, FastAPI remains the current implementation and the temporary
-source for `openapi/openapi.json`. The readiness gate remains required before a source is added.
+API source, with generated OpenAPI 3.1 and SDK artifacts. The booking API is authored in
+[`typespec/main.tsp`](../../typespec/main.tsp); FastAPI remains a manual implementation of that
+contract. The readiness gate remains required for every source and baseline change.
 
 ## Security finding and disposition
 
@@ -52,20 +52,16 @@ not persisted.
 
 ## CI generation-and-diff gate
 
-`mise run typespec:check` invokes `scripts/check_typespec_readiness.py`. While there is no
-`typespec/main.tsp`, it compiles an inline smoke spec in a temporary directory and byte-compares
-the emitted OpenAPI tree with `tests/fixtures/typespec-readiness/`. This exercises the locked
-compiler/emitter and fails if output drifts. The temporary `.tsp` file is removed after the check
-and is not a project source.
+`mise run typespec:check` invokes `scripts/check_typespec_readiness.py`. It compiles
+`typespec/main.tsp` into a temporary directory and compares every generated file with the tracked
+`openapi/typespec/` baseline. Missing, extra, or changed files fail the check. The baseline must be
+updated and reviewed with the source change; the check itself never rewrites generated files. The
+separate inline smoke fixture remains available for readiness checks when no project source exists.
 
-If a future change adds `typespec/main.tsp`, the same check compiles that project into a temporary
-directory and compares every generated file with the tracked `openapi/typespec/` baseline. Missing,
-extra, or changed files fail the check. The baseline must be updated and reviewed with the source
-change; the check itself never rewrites generated files.
-
-For an intentional future baseline update, `mise run typespec:generate` writes to
-`openapi/typespec/`; review and commit those generated files with the source change, then run
-`mise run typespec:check`. The generation task is not used by CI.
+For an intentional baseline update, `mise run typespec:generate` writes to `openapi/typespec/`;
+review and commit those generated files with the source change, then run `mise run typespec:check`.
+The generation task is not used by CI. The Hey API SDK consumes this checked-in OpenAPI artifact;
+the CI `generated-api-sdk` check generates the SDK and fails on a diff to either artifact.
 
 The check is part of `mise run check`, which is the CI quality gate. `typespec/package-lock.json` is
 also scanned by OSV-Scanner in CI. Do not bypass these checks or add TypeSpec sources without the

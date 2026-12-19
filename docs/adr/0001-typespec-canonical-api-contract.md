@@ -8,32 +8,28 @@ path.
 
 ## Consequences
 
-- **Activation follows the API contract.** This decision does not add a TypeSpec source. After
-  issue #4 resolves the API contract, add `typespec/main.tsp` under the configured `typespec/`
-  project. Until then, FastAPI's exporter and the current SDK task remain the transitional
-  pipeline. Keep the pinned toolchain and security constraints in
-  [the readiness review](../security/typespec-readiness.md).
+- **Activation follows the API contract.** The contract is resolved in
+  [the call-booking specification](../specs/call-booking.md) and authored in
+  `typespec/main.tsp` under the configured `typespec/` project. The pinned toolchain and security
+  constraints remain in [the readiness review](../security/typespec-readiness.md).
 - **OpenAPI freshness is checked at the source boundary.** The TypeSpec OpenAPI 3.1 output stays
   under `openapi/typespec/`. `mise run typespec:check` compiles the source to a temporary directory
   and byte-compares the complete output tree with that reviewed baseline; it does not rewrite
   generated files. Update the baseline only with a reviewed source change, using
   `mise run typespec:generate`.
-- **The SDK is derived from TypeSpec.** Before treating the source as active, point
-  `frontend/openapi-ts.config.ts` at the generated OpenAPI artifact under `openapi/typespec/`, and
-  change `api:generate-sdk` and the `generated-api-sdk` CI check so they stop exporting FastAPI's
-  schema as the SDK input. Local generation refreshes the TypeSpec output and SDK; CI runs
-  `typespec:check`, generates the SDK from the checked-in TypeSpec output, and fails on a diff to
-  the generated OpenAPI baseline or SDK. This keeps both artifacts reproducible from the canonical
-  source.
-- **FastAPI conformance is checked at runtime.** Implement routes and models manually. Runtime
-  contract tests exercise FastAPI through its HTTP interface using cases defined by issue #4, then
-  validate actual status, media type, and response body against the matching operation and response
-  in TypeSpec-generated OpenAPI. Tests also cover behavioral rules that OpenAPI cannot express,
-  using cases from issue #4. These tests complement—not replace—the generated-artifact freshness
-  checks.
+- **The SDK is derived from TypeSpec.** `frontend/openapi-ts.config.ts` consumes the generated
+  OpenAPI artifact under `openapi/typespec/`. `api:generate-sdk` refreshes the TypeSpec output and
+  SDK; the `generated-api-sdk` CI check runs `typespec:check`, generates the SDK from the checked-in
+  artifact, and fails on a diff to the OpenAPI baseline or SDK. This keeps both artifacts
+  reproducible from the canonical source.
+- **FastAPI conformance remains manual.** Implement routes and models against the contract. When
+  booking behavior is implemented, runtime contract tests should exercise FastAPI through HTTP and
+  validate status, media type, response body, and behavioral rules from the
+  [call-booking specification](../specs/call-booking.md). These tests complement—not replace—the
+  generated-artifact freshness checks. They are not part of the API-contract documentation task.
 - **The readiness boundary remains mandatory.** Keep TypeSpec compilation pinned, read-only,
-  secret-free, and behind the existing CI gate; do not add a `.tsp` source before issue #4 is
-  resolved or bypass the output diff.
+  secret-free, and behind the existing CI gate. Review baseline updates and do not bypass the output
+  diff.
 
 ## Considered options
 
