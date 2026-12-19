@@ -23,11 +23,11 @@ local fastChecks = new Mapping<String, Step> {
   }
   ["secrets-working-tree"] {
     glob = List("**/*")
-    check = "betterleaks --redact=100 dir {{files}}"
+    check = "betterleaks --redact=100 filesystem {{files}}"
   }
   ["github-actions"] {
     glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/dependabot.yml")
-    check = "jactionlint {{files}}"
+    check = "arbitre {{files}}"
   }
   ["generated-openapi"] {
     glob = List("openapi/**/*.yaml", "openapi/**/*.yml", "openapi/**/*.json")

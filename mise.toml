@@ -1,16 +1,16 @@
 [tools]
-python = "3.13"
-node = "22"
-uv = "0.13.12"
-"github:jdx/hk" = "2.15.0"
-"github:jdx/pitchfork" = "2.37.0"
-"github:jdx/jactionlint" = "2.7.0"
-"github:rvben/rumdl" = "0.3.10"
-"github:agent-sh/agnix" = { version = "0.62.1", matching_regex = "^agnix-(aarch64|x86_64)-" }
-"github:betterleaks/betterleaks" = "1.10.1"
-"github:google/osv-scanner" = "2.7.1"
-"github:daveshanley/vacuum" = "0.43.0"
-"github:koalaman/shellcheck" = "0.11.0"
+python = "3.15"
+node = "26"
+uv = "0.14.0"
+"github:jdx/hk" = "2.17.0"
+"github:jdx/pitchfork" = "2.39.0"
+"github:jdx/arbitre" = "3.0.0"
+"github:rvben/rumdl" = "0.4.2"
+"github:agent-sh/agnix" = { version = "0.66.1", matching_regex = "^agnix-(aarch64|x86_64)-" }
+"github:betterleaks/betterleaks" = "2.0.3"
+"github:google/osv-scanner" = "2.8.0"
+"github:daveshanley/vacuum" = "0.43.2"
+"github:koalaman/shellcheck" = "0.12.0"
 
 [settings]
 experimental = true
