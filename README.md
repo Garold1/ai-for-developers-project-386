@@ -42,12 +42,17 @@ mise run check
 `mise run dev` поднимет API на `http://127.0.0.1:8000` и Vite на
 `http://127.0.0.1:5173`. Проверка доступности API: `GET /health`.
 
-OpenAPI-документ экспортируется из FastAPI командой `mise run api:openapi`, а SDK создаётся
-командой `mise run api:generate-sdk` в `frontend/src/api/generated`. `mise run check` проверяет,
-что OpenAPI и сгенерированный SDK актуальны. TypeSpec-источник пока не добавлен. Для TypeSpec
-закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0; security review и CI
-generation-and-diff gate описаны в `docs/security/typespec-readiness.md`. TypeSpec выдаёт OpenAPI,
-но не генерирует маршруты FastAPI, поэтому текущим источником API остаётся FastAPI.
+Пока API-контракт из issue #4 не разрешён и TypeSpec-источник не добавлен, `mise run api:openapi`
+экспортирует OpenAPI из FastAPI, а `mise run api:generate-sdk` создаёт SDK в
+`frontend/src/api/generated` из этого документа. Архитектурное решение ADR-0001 выбирает TypeSpec
+каноническим источником API: после этого TypeSpec будет генерировать OpenAPI 3.1, а Hey API — SDK
+из того же артефакта. Маршруты FastAPI и модели останутся ручной реализацией; официального
+TypeSpec-генератора FastAPI нет, а генератор `python-fastapi` OpenAPI Generator — beta scaffold.
+`mise run typespec:check` и проверки свежести SDK и runtime-контрактов описаны в ADR-0001.
+
+Для TypeSpec закреплены `@typespec/compiler` и `@typespec/openapi3` версии 1.19.0; security review
+и CI generation-and-diff gate описаны в `docs/security/typespec-readiness.md`. Источник нельзя
+добавлять до разрешения issue #4; gate остаётся обязательным.
 
 Проверки выполняются и в GitHub Actions workflow `quality-gates.yml`. Исходный workflow тестов
 Хекслета является сгенерированным и не редактируется. OpenAPI-файлы в `openapi/` проверяются

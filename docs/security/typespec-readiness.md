@@ -21,9 +21,10 @@ require Node.js 22 or later. Installation disables npm lifecycle scripts via `ty
 and `npm ci --ignore-scripts`.
 
 The selected emitter produces OpenAPI documents. It does not generate FastAPI routes or a Python
-server. FastAPI remains the current API implementation and source for `openapi/openapi.json`.
-TypeSpec remains optional until a separate change decides whether it should define an additional
-contract.
+server. [ADR-0001](../adr/0001-typespec-canonical-api-contract.md) selects TypeSpec as the canonical
+API source, with generated OpenAPI 3.1 and SDK artifacts. No API TypeSpec source is included yet:
+until issue #4 resolves the contract, FastAPI remains the current implementation and the temporary
+source for `openapi/openapi.json`. The readiness gate remains required before a source is added.
 
 ## Security finding and disposition
 
