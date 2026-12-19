@@ -433,16 +433,12 @@ components:
           examples:
             - Знакомство
         description:
-          type: string
-          maxLength: 2000
+          $ref: '#/components/schemas/MeetingTypeDescription'
           description: Description shown with the meeting type.
           examples:
             - Короткий вводный разговор
         durationMinutes:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 540
+          $ref: '#/components/schemas/MeetingDurationMinutes'
           description: Meeting duration in whole minutes.
           examples:
             - 30
@@ -481,6 +477,12 @@ components:
       description: UUID used for server-generated meeting type and booking identifiers.
       examples:
         - 8e03978e-40d5-43e8-bc93-6894a57f9324
+    MeetingDurationMinutes:
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 540
+      description: Meeting duration in whole minutes.
     MeetingType:
       type: object
       required:
@@ -500,16 +502,12 @@ components:
           examples:
             - Знакомство
         description:
-          type: string
-          maxLength: 2000
+          $ref: '#/components/schemas/MeetingTypeDescription'
           description: Description shown with the meeting type.
           examples:
             - Короткий вводный разговор
         durationMinutes:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 540
+          $ref: '#/components/schemas/MeetingDurationMinutes'
           description: Meeting duration in whole minutes.
           examples:
             - 30
@@ -519,6 +517,10 @@ components:
           name: Знакомство
           description: Короткий вводный разговор
           durationMinutes: 30
+    MeetingTypeDescription:
+      type: string
+      maxLength: 2000
+      description: Description shown with the meeting type.
     MeetingTypeName:
       type: string
       minLength: 1

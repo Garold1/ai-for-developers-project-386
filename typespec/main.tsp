@@ -18,6 +18,15 @@ scalar Identifier extends string;
 @pattern("\\S")
 scalar MeetingTypeName extends string;
 
+@doc("Description shown with the meeting type.")
+@maxLength(2000)
+scalar MeetingTypeDescription extends string;
+
+@doc("Meeting duration in whole minutes.")
+@minValue(1)
+@maxValue(540)
+scalar MeetingDurationMinutes extends int32;
+
 @doc("Required guest name.")
 @minLength(1)
 @maxLength(200)
@@ -27,6 +36,16 @@ scalar GuestName extends string;
 @format("email")
 @maxLength(254)
 scalar GuestEmail extends string;
+
+alias GuestContact = {
+  @doc("Required guest name.")
+  @example("Алексей Иванов")
+  guestName: GuestName;
+
+  @doc("Required guest email address.")
+  @example("alex@example.com")
+  guestEmail: GuestEmail;
+};
 
 @doc("A meeting offer configured by the calendar owner.")
 @example(#{
@@ -46,14 +65,11 @@ model MeetingType {
 
   @doc("Description shown with the meeting type.")
   @example("Короткий вводный разговор")
-  @maxLength(2000)
-  description: string;
+  description: MeetingTypeDescription;
 
   @doc("Meeting duration in whole minutes.")
   @example(30)
-  @minValue(1)
-  @maxValue(540)
-  durationMinutes: int32;
+  durationMinutes: MeetingDurationMinutes;
 }
 
 @doc("Required fields for creating a meeting type.")
@@ -69,14 +85,11 @@ model CreateMeetingTypeRequest {
 
   @doc("Description shown with the meeting type.")
   @example("Короткий вводный разговор")
-  @maxLength(2000)
-  description: string;
+  description: MeetingTypeDescription;
 
   @doc("Meeting duration in whole minutes.")
   @example(30)
-  @minValue(1)
-  @maxValue(540)
-  durationMinutes: int32;
+  durationMinutes: MeetingDurationMinutes;
 }
 
 @doc("Available start times for one meeting type and Moscow calendar date.")
@@ -120,13 +133,7 @@ model CreateBookingRequest {
   @example(offsetDateTime.fromISO("2026-12-21T11:00:00+03:00"))
   startAt: offsetDateTime;
 
-  @doc("Required guest name.")
-  @example("Алексей Иванов")
-  guestName: GuestName;
-
-  @doc("Required guest email address.")
-  @example("alex@example.com")
-  guestEmail: GuestEmail;
+  ...GuestContact;
 }
 
 @doc("A confirmed booking and the information needed to display it.")
@@ -160,13 +167,7 @@ model Booking {
   @example(offsetDateTime.fromISO("2026-12-21T11:30:00+03:00"))
   endAt: offsetDateTime;
 
-  @doc("Required guest name.")
-  @example("Алексей Иванов")
-  guestName: GuestName;
-
-  @doc("Required guest email address.")
-  @example("alex@example.com")
-  guestEmail: GuestEmail;
+  ...GuestContact;
 }
 
 @doc("Standard error body returned for client-visible API errors.")
